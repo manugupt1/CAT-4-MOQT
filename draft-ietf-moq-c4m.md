@@ -580,6 +580,7 @@ The protected header contains:
 - "alg" (label 1): an asymmetric signature algorithm. Symmetric
   algorithms MUST NOT be used. Relays MUST support ES256 (-7) and
   SHOULD support ES384 (-35) and EdDSA (-8) {{COSE-ALG}}.
+  Relays that support ML-DSA SHOULD support ML-DSA-65 (-49) {{RFC9964}}.
 - "typ" (label 16): "dpop-proof+cwt".
 - "kccs" (label 14) {{!RFC9528}}: a CWT Claims Set whose "cnf" claim
   carries the client's public key as a COSE_Key.
@@ -694,10 +695,13 @@ reject the action unless all of the following hold:
    algorithm.
 3. The proof's signature verifies with the COSE_Key in its "kccs"
    header parameter.
-4. The key matches the token's "cnf" claim: for "ckt", its COSE Key
-   Thumbprint {{!RFC9679}} equals the "ckt" value; for "jkt", the JWK
-   SHA-256 Thumbprint {{JWK-THUMB}} of the equivalent JWK (for an EC2
-   key: "crv", "kty", "x" and "y") equals the "jkt" value.
+4. The key matches the token's "cnf" claim. For "ckt", the COSE Key
+   Thumbprint {{!RFC9679}} of the key equals the "ckt" value. For "jkt",
+   the JWK SHA-256 Thumbprint {{JWK-THUMB}} of the equivalent public JWK
+   equals the "jkt" value. For an EC2 key, the JWK thumbprint uses
+   "crv", "kty", "x", and "y". For an AKP key, the JWK thumbprint uses
+   "alg", "kty", and "pub" in lexicographic order, as specified in
+   Section 6 of {{RFC9964}}.
 5. "ath" equals the SHA-256 hash of the token as presented.
 6. "iat" is within the window set by the "catdpop" claim.
 7. If the "catdpop" claim requests replay detection, the relay has not
